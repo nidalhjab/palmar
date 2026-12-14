@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder illustration">
+  <rect width="800" height="1000" fill="#a9a9a6"/>
+  <rect x="40" y="40" width="720" height="920" fill="none" stroke="#14213D" stroke-opacity=".12"/>
+  <g fill="none" stroke="#14213D" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M300 300c20 30 60 46 100 46s80-16 100-46l90 36 70 170-62 30-38-78v322H240V458l-38 78-62-30 70-170z"/>
+    <path d="M330 300c14 36 40 58 70 58s56-22 70-58" stroke-dasharray="6 8"/>
+    <path d="M330 640h140" stroke-dasharray="4 8"/>
+  </g>
+  <text x="400" y="880" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="34" letter-spacing="14" fill="#14213D" fill-opacity=".55">PALMAR</text>
+</svg>

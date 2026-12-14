@@ -1,0 +1,238 @@
+// Palmar — database schema (PostgreSQL)
+// Money is stored as DECIMAL(10,2). Timestamps are stored in UTC (timestamptz).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING_APPROVAL
+  IN_PROGRESS
+  ON_THE_WAY
+  DONE
+  DECLINED
+  CANCELED
+}
+
+// ───────────────────────── Admin & auth ─────────────────────────
+
+model Admin {
+  id                 String   @id @default(cuid())
+  username           String   @unique
+  passwordHash       String
+  mustChangePassword Boolean  @default(true)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions      AdminSession[]
+  statusChanges OrderStatusHistory[]
+}
+
+/// One row per issued access token (JWT `jti`). Revoking the row invalidates the token immediately.
+model AdminSession {
+  id        String    @id
+  adminId   String
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+/// Login attempts, used for brute-force protection across server instances.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  username  String
+  ip        String
+  success   Boolean
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([username, createdAt])
+  @@index([ip, createdAt])
+}
+
+// ───────────────────────── Catalog ─────────────────────────
+
+model Category {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameAr        String
+  descriptionEn String   @default("")
+  descriptionAr String   @default("")
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  products Product[]
+}
+
+model Color {
+  id        String   @id @default(cuid())
+  nameEn    String   @unique
+  nameAr    String
+  hexCode   String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  variants ProductVariant[]
+  images   ProductImage[]
+}
+
+model Size {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  variants ProductVariant[]
+}
+
+model Product {
+  id            String    @id @default(cuid())
+  title         String
+  titleAr       String?
+  slug          String    @unique
+  description   String
+  descriptionAr String?
+  categoryId    String
+  price         Decimal   @db.Decimal(10, 2)
+  /// Which variant dimensions are enabled. Both false = a single base inventory record.
+  hasColors     Boolean   @default(false)
+  hasSizes      Boolean   @default(false)
+  isPublished   Boolean   @default(false)
+  isFeatured    Boolean   @default(false)
+  /// Soft deletion: archived products disappear everywhere except historical orders.
+  isDeleted     Boolean   @default(false)
+  deletedAt     DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  category   Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants   ProductVariant[]
+  images     ProductImage[]
+  orderItems OrderItem[]
+
+  @@index([isDeleted, isPublished, categoryId, createdAt])
+  @@index([isDeleted, isFeatured])
+}
+
+/// A sellable unit. Products without variants have exactly one variant with no color and no size.
+/// This table is the single source of truth for stock.
+model ProductVariant {
+  id             String   @id @default(cuid())
+  productId      String
+  sku            String   @unique
+  colorId        String?
+  sizeId         String?
+  /// "<colorId|->:<sizeId|->" — enforces unique attribute combinations per product (NULL-safe).
+  combinationKey String
+  stockQuantity  Int      @default(0)
+  /// Variants removed from a product are deactivated (not deleted) so order history keeps its references.
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color      Color?      @relation(fields: [colorId], references: [id], onDelete: Restrict)
+  size       Size?       @relation(fields: [sizeId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
+
+  @@unique([productId, combinationKey])
+  @@index([productId, isActive])
+  @@index([colorId])
+  @@index([sizeId])
+  @@index([stockQuantity])
+}
+
+/// Product photos. Images are grouped by color (colorId) so every variant of that color shares them;
+/// images with no color belong to the whole product. Exactly one image per product is the default (listing) image.
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  colorId    String?
+  imageUrl   String
+  storageKey String?
+  altText    String?
+  width      Int?
+  height     Int?
+  isDefault  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color   Color?  @relation(fields: [colorId], references: [id], onDelete: Restrict)
+
+  @@index([productId, colorId, sortOrder])
+}
+
+// ───────────────────────── Orders ─────────────────────────
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique
+  customerName      String
+  customerPhone     String
+  customerAddress   String
+  subtotal          Decimal     @db.Decimal(10, 2)
+  status            OrderStatus @default(PENDING_APPROVAL)
+  /// Single source of truth for whether stock is currently deducted for this order.
+  inventoryDeducted Boolean     @default(false)
+  idempotencyKey    String      @unique
+  locale            String      @default("en")
+  createdAt         DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @db.Timestamptz(3)
+
+  items   OrderItem[]
+  history OrderStatusHistory[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                   String  @id @default(cuid())
+  orderId              String
+  productId            String?
+  variantId            String?
+  productTitleSnapshot String
+  productImageSnapshot String?
+  colorSnapshot        String?
+  colorHexSnapshot     String?
+  sizeSnapshot         String?
+  skuSnapshot          String
+  quantity             Int
+  unitPrice            Decimal @db.Decimal(10, 2)
+  lineTotal            Decimal @db.Decimal(10, 2)
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([variantId])
+  @@index([productId])
+}
+
+model OrderStatusHistory {
+  id             String       @id @default(cuid())
+  orderId        String
+  previousStatus OrderStatus?
+  newStatus      OrderStatus
+  adminId        String?
+  note           String?
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+
+  order Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+}
