@@ -74,6 +74,7 @@ model Category {
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
   products Product[]
+  sales    Sale[]
 }
 
 model Color {
@@ -120,6 +121,7 @@ model Product {
   variants   ProductVariant[]
   images     ProductImage[]
   orderItems OrderItem[]
+  sales      Sale[]
 
   @@index([isDeleted, isPublished, categoryId, createdAt])
   @@index([isDeleted, isFeatured])
@@ -174,6 +176,37 @@ model ProductImage {
   @@index([productId, colorId, sortOrder])
 }
 
+// ───────────────────────── Sales ─────────────────────────
+
+enum SaleScope {
+  PRODUCT
+  CATEGORY
+}
+
+/// A percentage discount on one product or on every product in a category, active in [startsAt, endsAt).
+/// endsAt = NULL means the sale runs until an admin ends it. When several sales cover the same product,
+/// the customer gets the largest discount. Prices are resolved server-side at read and checkout time.
+model Sale {
+  id         String    @id @default(cuid())
+  name       String?
+  scope      SaleScope
+  productId  String?
+  categoryId String?
+  /// Whole percent off, 1–90.
+  percentOff Int
+  startsAt   DateTime  @db.Timestamptz(3)
+  endsAt     DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+
+  product  Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([productId, startsAt])
+  @@index([categoryId, startsAt])
+  @@index([endsAt])
+}
+
 // ───────────────────────── Orders ─────────────────────────
 
 model Order {
@@ -199,7 +232,7 @@ model Order {
 }
 
 model OrderItem {
-  id                   String  @id @default(cuid())
+  id                   String   @id @default(cuid())
   orderId              String
   productId            String?
   variantId            String?
@@ -210,8 +243,10 @@ model OrderItem {
   sizeSnapshot         String?
   skuSnapshot          String
   quantity             Int
-  unitPrice            Decimal @db.Decimal(10, 2)
-  lineTotal            Decimal @db.Decimal(10, 2)
+  unitPrice            Decimal  @db.Decimal(10, 2)
+  /// Regular price when the item was bought on sale (unitPrice is the discounted price); NULL otherwise.
+  originalUnitPrice    Decimal? @db.Decimal(10, 2)
+  lineTotal            Decimal  @db.Decimal(10, 2)
 
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)

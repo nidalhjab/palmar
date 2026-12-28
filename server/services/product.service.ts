@@ -4,6 +4,8 @@ import { db, type Tx } from "@/server/db";
 import { Prisma } from "@/generated/prisma/client";
 import { AppError, notFound } from "@/lib/errors";
 import { toAmount } from "@/lib/money";
+import { applyPercentOff } from "@/lib/pricing";
+import { loadActiveSales } from "@/server/services/sale.service";
 import { ADMIN_LOW_STOCK_THRESHOLD } from "@/lib/inventory";
 import { getStorage, isAllowedImageUrl } from "@/server/storage";
 import type { AdminProductListQuery, ProductInput } from "@/schemas/product";
@@ -237,6 +239,7 @@ export async function listAdminProducts(query: AdminProductListQuery): Promise<P
       },
     }),
   ]);
+  const sales = await loadActiveSales(rows);
   return {
     items: rows.map((p) => ({
       id: p.id,
@@ -244,6 +247,10 @@ export async function listAdminProducts(query: AdminProductListQuery): Promise<P
       slug: p.slug,
       category: p.category,
       price: toAmount(p.price),
+      sale: (() => {
+        const s = sales.get(p.id);
+        return s ? { percentOff: s.percentOff, price: applyPercentOff(toAmount(p.price), s.percentOff) } : null;
+      })(),
       isPublished: p.isPublished,
       isFeatured: p.isFeatured,
       image: p.images[0]?.imageUrl ?? null,

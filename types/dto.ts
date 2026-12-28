@@ -20,12 +20,18 @@ export type PublicVariantDTO = {
   lowStock: number | null;
 };
 
+export type ActiveSaleDTO = { percentOff: number; endsAt: string | null };
+
 export type ProductCardDTO = {
   id: string;
   slug: string;
   title: string;
   titleAr: string | null;
+  /** What the customer pays now (the sale price while a sale is active). */
   price: number;
+  /** Regular price, set only while a sale is active (shown crossed out). */
+  compareAtPrice: number | null;
+  sale: ActiveSaleDTO | null;
   categorySlug: string;
   image: ImageDTO | null;
   /** Second photo, shown on hover (e.g. the flat-lay of a set). */
@@ -52,6 +58,8 @@ export type CartValidationLine = {
   requested: number;
   available: number;
   unitPrice: number | null;
+  /** Regular price when the line is on sale. */
+  compareAtPrice?: number | null;
   lowStock?: number | null;
 };
 
@@ -65,6 +73,8 @@ export type AdminProductListItem = {
   slug: string;
   category: { id: string; nameEn: string; nameAr: string };
   price: number;
+  /** Active sale, if any: percentage and the resulting price. */
+  sale: { percentOff: number; price: number } | null;
   isPublished: boolean;
   isFeatured: boolean;
   image: string | null;
@@ -164,6 +174,8 @@ export type AdminOrderDetail = {
     sku: string;
     quantity: number;
     unitPrice: number;
+    /** Regular price when the item was bought on sale. */
+    originalUnitPrice: number | null;
     lineTotal: number;
   }[];
   history: {
@@ -187,5 +199,33 @@ export type DashboardStats = {
   completedOrders: number;
   recentOrders: AdminOrderSummary[];
 };
+
+export type SaleStatus = "scheduled" | "active" | "ended";
+
+export type AdminSaleDTO = {
+  id: string;
+  name: string | null;
+  scope: "PRODUCT" | "CATEGORY";
+  percentOff: number;
+  startsAt: string;
+  endsAt: string | null;
+  /** Inclusive calendar days in the store timezone, for editing. */
+  startDate: string;
+  endDate: string | null;
+  status: SaleStatus;
+  target: {
+    id: string;
+    nameEn: string;
+    nameAr: string | null;
+    image: string | null;
+    /** Product sales: the regular price. */
+    price: number | null;
+    /** Category sales: number of visible products covered. */
+    productCount: number | null;
+  };
+  createdAt: string;
+};
+
+export type SaleCounts = Record<SaleStatus | "all", number>;
 
 export type UploadedImage = { imageUrl: string; storageKey: string; width: number; height: number };

@@ -15,6 +15,8 @@ export type CartLine = {
   colorHex: string | null;
   size: string | null;
   unitPrice: number;
+  /** Regular price while the item is on sale (display only). */
+  compareAtPrice?: number | null;
   quantity: number;
   maxQuantity: number;
 };
@@ -95,16 +97,17 @@ export const cartStore = {
     commit([]);
   },
   /** Applies authoritative server data (price, max available) after validation. */
-  reconcile(updates: { variantId: string; unitPrice: number | null; available: number }[]) {
+  reconcile(updates: { variantId: string; unitPrice: number | null; compareAtPrice?: number | null; available: number }[]) {
     let changed = false;
     const next = lines.map((l) => {
       const u = updates.find((x) => x.variantId === l.variantId);
       if (!u) return l;
       const unitPrice = u.unitPrice ?? l.unitPrice;
+      const compareAtPrice = u.unitPrice === null ? (l.compareAtPrice ?? null) : (u.compareAtPrice ?? null);
       const maxQuantity = u.available > 0 ? u.available : l.maxQuantity;
       const quantity = u.available > 0 ? Math.min(l.quantity, u.available) : l.quantity;
-      if (unitPrice !== l.unitPrice || maxQuantity !== l.maxQuantity || quantity !== l.quantity) changed = true;
-      return { ...l, unitPrice, maxQuantity, quantity };
+      if (unitPrice !== l.unitPrice || compareAtPrice !== (l.compareAtPrice ?? null) || maxQuantity !== l.maxQuantity || quantity !== l.quantity) changed = true;
+      return { ...l, unitPrice, compareAtPrice, maxQuantity, quantity };
     });
     if (changed) commit(next);
   },

@@ -14,6 +14,7 @@ export function Dialog({
   footer,
   className,
   closeLabel = "Close",
+  size = "md",
 }: {
   open: boolean;
   onClose: () => void;
@@ -23,6 +24,7 @@ export function Dialog({
   footer?: ReactNode;
   className?: string;
   closeLabel?: string;
+  size?: "md" | "lg";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -48,7 +50,8 @@ export function Dialog({
         if (e.target === ref.current) onClose();
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-border bg-surface p-0 text-fg shadow-lift open:animate-scale-in backdrop:bg-transparent",
+        "m-auto w-[calc(100%-2rem)] rounded-lg border border-border bg-surface p-0 text-fg shadow-lift open:animate-scale-in backdrop:bg-transparent",
+        size === "lg" ? "max-w-xl" : "max-w-md",
         className,
       )}
     >

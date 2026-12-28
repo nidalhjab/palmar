@@ -149,7 +149,12 @@
     "previousImage": "الصورة السابقة",
     "nextImage": "الصورة التالية",
     "related": "قد يعجبك أيضًا",
-    "unavailableColor": "{color} — نفد"
+    "unavailableColor": "{color} — نفد",
+    "salePrice": "سعر التخفيض",
+    "regularPrice": "السعر الأصلي",
+    "percentOff": "خصم {percent}٪",
+    "youSave": "توفّر {amount}",
+    "saleEnds": "ينتهي العرض {date}"
   },
   "cart": {
     "title": "حقيبتك",
@@ -250,7 +255,13 @@
     "singleDefault": "اختر صورة افتراضية واحدة فقط",
     "hex": "استخدم لونًا سداسيًا مثل ‎#1A2B3C",
     "colorsRequired": "اختر لونًا واحدًا على الأقل",
-    "sizesRequired": "اختر مقاسًا واحدًا على الأقل"
+    "sizesRequired": "اختر مقاسًا واحدًا على الأقل",
+    "date": "اختر تاريخًا صحيحًا",
+    "percentOff": "أدخل رقمًا صحيحًا من 1 إلى 90",
+    "saleEndBeforeStart": "يجب أن يكون تاريخ الانتهاء في يوم البدء أو بعده",
+    "saleEndPast": "تاريخ الانتهاء قد مضى",
+    "saleProduct": "اختر منتجًا",
+    "saleCategory": "اختر فئة"
   },
   "errors": {
     "VALIDATION_ERROR": "يرجى مراجعة الحقول المحددة.",
@@ -309,7 +320,8 @@
       "settings": "الإعدادات",
       "logout": "تسجيل الخروج",
       "viewStore": "عرض المتجر",
-      "signedInAs": "مسجّل باسم {name}"
+      "signedInAs": "مسجّل باسم {name}",
+      "sales": "التخفيضات"
     },
     "dashboard": {
       "title": "لوحة التحكم",
@@ -493,7 +505,8 @@
       "unitPrice": "سعر القطعة",
       "qty": "الكمية",
       "call": "اتصال",
-      "backToOrders": "كل الطلبات"
+      "backToOrders": "كل الطلبات",
+      "onSale": "تخفيض"
     },
     "actions": {
       "approve": "موافقة",
@@ -524,6 +537,77 @@
       "preferencesHint": "تُحفظ اللغة والمظهر على هذا الجهاز.",
       "storage": "تخزين الصور",
       "storageHint": "تُخزَّن صور المنتجات عبر Cloudinary."
+    },
+    "sales": {
+      "title": "التخفيضات",
+      "subtitle": "خفّض سعر منتج أو فئة كاملة لفترة محددة.",
+      "new": "تخفيض جديد",
+      "newTitle": "تخفيض جديد",
+      "editTitle": "تعديل التخفيض",
+      "searchPlaceholder": "ابحث باسم التخفيض أو المنتج أو الفئة",
+      "statusFilter": "تصفية حسب الحالة",
+      "filterAll": "الكل",
+      "status": {
+        "active": "فعّال",
+        "scheduled": "مجدول",
+        "ended": "منتهٍ"
+      },
+      "colTarget": "المشمول بالتخفيض",
+      "discount": "الخصم",
+      "period": "المدة",
+      "wholeCategory_one": "الفئة كاملة · منتج واحد",
+      "wholeCategory_other": "الفئة كاملة · {count} منتجات",
+      "singleProduct": "منتج واحد",
+      "startsIn_one": "يبدأ غدًا",
+      "startsIn_other": "يبدأ خلال {count} أيام",
+      "endsIn_one": "ينتهي خلال يوم",
+      "endsIn_other": "ينتهي خلال {count} أيام",
+      "to": "إلى",
+      "noEnd": "حتى الإلغاء",
+      "untilRemoved": "حتى الإلغاء",
+      "endNow": "إنهاء التخفيض",
+      "endTitle": "إنهاء هذا التخفيض الآن؟",
+      "endBody": "سيرى العملاء الأسعار الأصلية فورًا. يبقى التخفيض في السجل ضمن «منتهٍ».",
+      "deleteTitle": "حذف هذا التخفيض؟",
+      "deleteBody": "سيُحذف هذا التخفيض نهائيًا. هو غير فعّال الآن، لذلك لن تتغير أسعار العملاء.",
+      "ended": "تم إنهاء التخفيض",
+      "deleted": "تم حذف التخفيض",
+      "created": "تم إنشاء التخفيض",
+      "updated": "تم تحديث التخفيض",
+      "empty": "لا توجد تخفيضات بعد",
+      "emptyBody": "أنشئ تخفيضًا على منتج أو فئة كاملة — مثلًا خصم 20٪ على كل البيجامات لمدة 3 أيام.",
+      "emptyFiltered": "لا توجد تخفيضات مطابقة.",
+      "appliesTo": "تطبيق التخفيض على",
+      "scopeCategory": "فئة كاملة",
+      "scopeProduct": "منتج واحد",
+      "category": "الفئة",
+      "chooseCategory": "اختر فئة…",
+      "categoryHint": "يشمل كل منتجات هذه الفئة، بما فيها المنتجات التي تضيفها لاحقًا.",
+      "product": "المنتج",
+      "searchProduct": "ابحث عن منتج بالاسم أو رمز SKU",
+      "productResults": "المنتجات المطابقة",
+      "noProducts": "لا توجد منتجات.",
+      "change": "تغيير",
+      "discountHint": "نسبة مئوية صحيحة من 1 إلى 90.",
+      "quickPercent": "خصومات شائعة",
+      "preview": "سيرى العملاء",
+      "previewSample": "منتج بسعر {price} يصبح",
+      "startDate": "يبدأ",
+      "endDate": "ينتهي",
+      "noEndHint": "بدون تاريخ انتهاء — يستمر التخفيض حتى تنهيه.",
+      "quickDuration": "مدد سريعة",
+      "days_one": "يوم واحد",
+      "days_other": "{count} أيام",
+      "summaryDated_one": "لمدة يوم واحد: {from}.",
+      "summaryDated_other": "لمدة {count} أيام: من {from} إلى {to} شاملًا.",
+      "summaryOpen": "يبدأ {from} ويستمر حتى تنهيه.",
+      "name": "اسم التخفيض",
+      "nameHint": "لك فقط، لتمييزه في هذه القائمة.",
+      "namePlaceholder": "مثال: تخفيضات البيجامات الشتوية",
+      "overlapNote": "إذا شمل منتجًا أكثرُ من تخفيض، يحصل العميل على الخصم الأكبر. تحتفظ الطلبات بالسعر وقت تقديمها.",
+      "create": "إنشاء التخفيض",
+      "colPeriod": "الحالة والمدة",
+      "end": "إنهاء"
     }
   }
 }

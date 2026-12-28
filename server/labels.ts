@@ -6,5 +6,8 @@ export function productCardLabels(t: ReturnType<typeof getT>) {
     limited: t("shop.limited"),
     soldOut: t("shop.soldOut"),
     colors: (count: number) => t("shop.colorsCount", { count }),
+    salePrice: t("product.salePrice"),
+    regularPrice: t("product.regularPrice"),
+    percentOff: (percent: number) => t("product.percentOff", { percent }),
   };
 }

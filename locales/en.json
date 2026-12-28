@@ -149,7 +149,12 @@
     "previousImage": "Previous image",
     "nextImage": "Next image",
     "related": "You may also like",
-    "unavailableColor": "{color} — sold out"
+    "unavailableColor": "{color} — sold out",
+    "salePrice": "Sale price",
+    "regularPrice": "Regular price",
+    "percentOff": "{percent}% off",
+    "youSave": "You save {amount}",
+    "saleEnds": "Sale ends {date}"
   },
   "cart": {
     "title": "Your bag",
@@ -250,7 +255,13 @@
     "singleDefault": "Choose only one default image",
     "hex": "Use a hex color such as #1A2B3C",
     "colorsRequired": "Select at least one color",
-    "sizesRequired": "Select at least one size"
+    "sizesRequired": "Select at least one size",
+    "date": "Choose a valid date",
+    "percentOff": "Enter a whole number from 1 to 90",
+    "saleEndBeforeStart": "The end date must be on or after the start date",
+    "saleEndPast": "The end date has already passed",
+    "saleProduct": "Choose a product",
+    "saleCategory": "Choose a category"
   },
   "errors": {
     "VALIDATION_ERROR": "Please check the highlighted fields.",
@@ -309,7 +320,8 @@
       "settings": "Settings",
       "logout": "Log out",
       "viewStore": "View store",
-      "signedInAs": "Signed in as {name}"
+      "signedInAs": "Signed in as {name}",
+      "sales": "Sales"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -493,7 +505,8 @@
       "unitPrice": "Unit price",
       "qty": "Qty",
       "call": "Call",
-      "backToOrders": "All orders"
+      "backToOrders": "All orders",
+      "onSale": "Sale"
     },
     "actions": {
       "approve": "Approve",
@@ -524,6 +537,77 @@
       "preferencesHint": "Language and theme are saved on this device.",
       "storage": "Image storage",
       "storageHint": "Product images are stored with Cloudinary."
+    },
+    "sales": {
+      "title": "Sales",
+      "subtitle": "Discount a product or a whole category for a set period.",
+      "new": "New sale",
+      "newTitle": "New sale",
+      "editTitle": "Edit sale",
+      "searchPlaceholder": "Search by sale, product or category",
+      "statusFilter": "Filter by status",
+      "filterAll": "All",
+      "status": {
+        "active": "Active",
+        "scheduled": "Scheduled",
+        "ended": "Ended"
+      },
+      "colTarget": "On sale",
+      "discount": "Discount",
+      "period": "Period",
+      "wholeCategory_one": "Whole category · {count} product",
+      "wholeCategory_other": "Whole category · {count} products",
+      "singleProduct": "Single product",
+      "startsIn_one": "Starts tomorrow",
+      "startsIn_other": "Starts in {count} days",
+      "endsIn_one": "Ends within a day",
+      "endsIn_other": "Ends in {count} days",
+      "to": "to",
+      "noEnd": "Until removed",
+      "untilRemoved": "Until removed",
+      "endNow": "End sale",
+      "endTitle": "End this sale now?",
+      "endBody": "Customers will see regular prices right away. The sale stays in your history under Ended.",
+      "deleteTitle": "Delete this sale?",
+      "deleteBody": "This sale will be removed permanently. It is not running now, so customer prices don’t change.",
+      "ended": "Sale ended",
+      "deleted": "Sale deleted",
+      "created": "Sale created",
+      "updated": "Sale updated",
+      "empty": "No sales yet",
+      "emptyBody": "Create a sale to discount a product or a whole category — for example, 20% off all pajamas for 3 days.",
+      "emptyFiltered": "No sales match these filters.",
+      "appliesTo": "Apply sale to",
+      "scopeCategory": "A whole category",
+      "scopeProduct": "One product",
+      "category": "Category",
+      "chooseCategory": "Choose a category…",
+      "categoryHint": "Applies to every product in this category, including ones you add later.",
+      "product": "Product",
+      "searchProduct": "Search products by name or SKU",
+      "productResults": "Matching products",
+      "noProducts": "No products found.",
+      "change": "Change",
+      "discountHint": "Whole percent, 1–90.",
+      "quickPercent": "Common discounts",
+      "preview": "Customers will see",
+      "previewSample": "A {price} item becomes",
+      "startDate": "Starts",
+      "endDate": "Ends",
+      "noEndHint": "No end date — the sale runs until you end it.",
+      "quickDuration": "Quick durations",
+      "days_one": "1 day",
+      "days_other": "{count} days",
+      "summaryDated_one": "Runs 1 day: {from}.",
+      "summaryDated_other": "Runs {count} days: {from} – {to}, inclusive.",
+      "summaryOpen": "Runs from {from} until you end it.",
+      "name": "Sale name",
+      "nameHint": "Only for you, to recognise it in this list.",
+      "namePlaceholder": "e.g. Winter pajama sale",
+      "overlapNote": "If a product is covered by more than one sale, customers get the biggest discount. Orders keep the price they were placed at.",
+      "create": "Create sale",
+      "colPeriod": "Status & period",
+      "end": "End"
     }
   }
 }

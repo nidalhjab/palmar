@@ -29,6 +29,8 @@ export function CartLineItem({
   const title = pick(locale, line.title, line.titleAr);
   const color = pick(locale, line.colorEn ?? "", line.colorAr);
   const unitPrice = validation?.unitPrice ?? line.unitPrice;
+  const compareAtPrice = validation?.unitPrice != null ? (validation.compareAtPrice ?? null) : (line.compareAtPrice ?? null);
+  const onSale = compareAtPrice !== null && compareAtPrice > unitPrice;
   const unavailable = validation?.status === "unavailable" || validation?.status === "out_of_stock";
 
   return (
@@ -57,7 +59,18 @@ export function CartLineItem({
               {compact && <span>{t("checkout.qty", { count: line.quantity })}</span>}
             </p>
           </div>
-          <p className="shrink-0 text-sm tabular-nums">{formatPrice(unitPrice * line.quantity, locale)}</p>
+          <p className="flex shrink-0 flex-col items-end text-sm tabular-nums">
+            <span className={cn(onSale && "font-medium text-accent")}>
+              {onSale && <span className="sr-only">{t("product.salePrice")}: </span>}
+              {formatPrice(unitPrice * line.quantity, locale)}
+            </span>
+            {onSale && (
+              <s className="text-xs text-muted">
+                <span className="sr-only">{t("product.regularPrice")}: </span>
+                {formatPrice(compareAtPrice * line.quantity, locale)}
+              </s>
+            )}
+          </p>
         </div>
         {!compact && (
           <p className="text-xs text-muted tabular-nums">

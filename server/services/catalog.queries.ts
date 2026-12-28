@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/server/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { toAmount } from "@/lib/money";
+import { loadActiveSales, priceWithSale, type ResolvedSale } from "@/server/services/sale.service";
 import { CUSTOMER_LOW_STOCK_THRESHOLD, MAX_LINE_QUANTITY } from "@/lib/inventory";
 import type { CatalogQuery } from "@/schemas/product";
 import type {
@@ -24,6 +25,7 @@ const cardSelect = {
   title: true,
   titleAr: true,
   price: true,
+  categoryId: true,
   category: { select: { slug: true } },
   images: {
     orderBy: [{ isDefault: "desc" }, { sortOrder: "asc" }],
@@ -42,7 +44,7 @@ function toImage(i: { id: string; imageUrl: string; altText: string | null; colo
   return { id: i.id, url: i.imageUrl, alt: i.altText, colorId: i.colorId, isDefault: i.isDefault, width: i.width, height: i.height };
 }
 
-function toCard(p: CardRow): ProductCardDTO {
+function toCard(p: CardRow, sale: ResolvedSale | undefined): ProductCardDTO {
   const colors = new Map<string, ColorDTO>();
   let total = 0;
   for (const v of p.variants) {
@@ -54,7 +56,7 @@ function toCard(p: CardRow): ProductCardDTO {
     slug: p.slug,
     title: p.title,
     titleAr: p.titleAr,
-    price: toAmount(p.price),
+    ...priceWithSale(toAmount(p.price), sale),
     categorySlug: p.category.slug,
     image: p.images[0] ? toImage(p.images[0]) : null,
     hoverImage: p.images[1] ? toImage(p.images[1]) : null,
@@ -62,6 +64,12 @@ function toCard(p: CardRow): ProductCardDTO {
     limited: total > 0 && total <= CUSTOMER_LOW_STOCK_THRESHOLD + 1,
     soldOut: total === 0,
   };
+}
+
+/** Maps rows to cards with their active sale prices applied (one extra query per batch). */
+async function toCards(rows: CardRow[]): Promise<ProductCardDTO[]> {
+  const sales = await loadActiveSales(rows);
+  return rows.map((p) => toCard(p, sales.get(p.id)));
 }
 
 export async function queryCategories(): Promise<CategoryDTO[]> {
@@ -115,7 +123,7 @@ export async function queryProducts(query: CatalogQuery): Promise<Paginated<Prod
     db.product.count({ where }),
     db.product.findMany({ where, orderBy, skip: (query.page - 1) * query.pageSize, take: query.pageSize, select: cardSelect }),
   ]);
-  return { items: rows.map(toCard), total, page: query.page, pageSize: query.pageSize, totalPages: Math.max(1, Math.ceil(total / query.pageSize)) };
+  return { items: await toCards(rows), total, page: query.page, pageSize: query.pageSize, totalPages: Math.max(1, Math.ceil(total / query.pageSize)) };
 }
 
 export async function queryFeaturedProducts(limit = 8): Promise<ProductCardDTO[]> {
@@ -125,7 +133,7 @@ export async function queryFeaturedProducts(limit = 8): Promise<ProductCardDTO[]
     take: limit,
     select: cardSelect,
   });
-  if (featured.length >= 4) return featured.map(toCard);
+  if (featured.length >= 4) return toCards(featured);
   // Fall back to the newest products so the section is never empty while any product is published.
   const newest = await db.product.findMany({
     where: { ...PUBLIC_PRODUCT_WHERE, id: { notIn: featured.map((f) => f.id) } },
@@ -133,7 +141,7 @@ export async function queryFeaturedProducts(limit = 8): Promise<ProductCardDTO[]
     take: limit - featured.length,
     select: cardSelect,
   });
-  return [...featured, ...newest].map(toCard);
+  return toCards([...featured, ...newest]);
 }
 
 export async function queryProductBySlug(slug: string): Promise<ProductDetailDTO | null> {
@@ -165,7 +173,8 @@ export async function queryProductBySlug(slug: string): Promise<ProductDetailDTO
   });
   if (!p) return null;
 
-  const card = toCard({ ...p, images: p.images.filter((i) => i.isDefault).concat(p.images).slice(0, 1) });
+  const sales = await loadActiveSales([p]);
+  const card = toCard({ ...p, images: p.images.filter((i) => i.isDefault).concat(p.images).slice(0, 1) }, sales.get(p.id));
   const sizes = new Map<string, SizeDTO>();
   for (const v of p.variants) if (v.size) sizes.set(v.size.id, v.size);
   const variants: PublicVariantDTO[] = p.variants.map((v) => {
