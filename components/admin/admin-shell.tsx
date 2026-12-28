@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useI18n } from "@/providers/i18n-provider";
 import { useLogout } from "@/hooks/admin/use-admin-auth";
-import { BoxIcon, CloseIcon, GridIcon, LogOutIcon, MenuIcon, ReceiptIcon, SettingsIcon, StoreIcon, TagIcon } from "@/components/ui/icons";
+import { BoxIcon, CloseIcon, GridIcon, LogOutIcon, MenuIcon, PercentIcon, ReceiptIcon, SettingsIcon, StoreIcon, TagIcon } from "@/components/ui/icons";
 import { PreferenceBar } from "./preference-bar";
 import { stripLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/cn";
@@ -26,6 +26,7 @@ export function AdminShell({ username, children }: { username: string; children:
   const nav = [
     { href: "/adminPalmar", label: t("admin.nav.dashboard"), icon: <GridIcon size={18} />, active: pathname === "/adminPalmar" },
     { href: "/adminPalmar/products", label: t("admin.nav.products"), icon: <TagIcon size={18} />, active: pathname.startsWith("/adminPalmar/products") },
+    { href: "/adminPalmar/sales", label: t("admin.nav.sales"), icon: <PercentIcon size={18} />, active: pathname.startsWith("/adminPalmar/sales") },
     { href: "/adminPalmar/orders", label: t("admin.nav.orders"), icon: <ReceiptIcon size={18} />, active: pathname.startsWith("/adminPalmar/orders") },
     { href: "/adminPalmar/inventory", label: t("admin.nav.inventory"), icon: <BoxIcon size={18} />, active: pathname.startsWith("/adminPalmar/inventory") },
     { href: "/adminPalmar/settings", label: t("admin.nav.settings"), icon: <SettingsIcon size={18} />, active: pathname.startsWith("/adminPalmar/settings") },

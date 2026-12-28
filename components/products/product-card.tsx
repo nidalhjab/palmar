@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ProductImage } from "./product-image";
-import { formatPrice } from "@/lib/money";
+import { PriceTag, SaleBadge } from "./price-tag";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import { pick } from "@/lib/i18n/localized";
 import type { ProductCardDTO } from "@/types/dto";
@@ -13,7 +13,14 @@ export function ProductCard({
 }: {
   product: ProductCardDTO;
   locale: Locale;
-  labels: { limited: string; soldOut: string; colors: (count: number) => string };
+  labels: {
+    limited: string;
+    soldOut: string;
+    colors: (count: number) => string;
+    salePrice: string;
+    regularPrice: string;
+    percentOff: (percent: number) => string;
+  };
   priority?: boolean;
 }) {
   const title = pick(locale, product.title, product.titleAr);
@@ -41,6 +48,9 @@ export function ProductCard({
             {product.soldOut ? labels.soldOut : labels.limited}
           </span>
         )}
+        {product.sale && !product.soldOut && (
+          <SaleBadge percentOff={product.sale.percentOff} label={labels.percentOff(product.sale.percentOff)} className="absolute end-3 top-3 z-10 shadow-soft" />
+        )}
         <span className="sr-only">{title}</span>
       </Link>
       <div className="flex items-start justify-between gap-3">
@@ -64,7 +74,9 @@ export function ProductCard({
             </div>
           )}
         </div>
-        <p className="shrink-0 text-sm text-fg tabular-nums">{formatPrice(product.price, locale)}</p>
+        <p className="flex shrink-0 justify-end">
+          <PriceTag price={product.price} compareAtPrice={product.compareAtPrice} locale={locale} labels={labels} className="justify-end" />
+        </p>
       </div>
     </article>
   );

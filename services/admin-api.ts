@@ -1,17 +1,20 @@
 import { http, request } from "@/lib/http";
 import type { OrderAction } from "@/lib/orders/status";
 import type { ProductInput } from "@/schemas/product";
+import type { SaleInput } from "@/schemas/sale";
 import type {
   AdminMe,
   AdminOrderDetail,
   AdminOrderSummary,
   AdminProductDetail,
   AdminProductListItem,
+  AdminSaleDTO,
   CategoryDTO,
   ColorDTO,
   DashboardStats,
   InventoryRow,
   Paginated,
+  SaleCounts,
   SizeDTO,
   UploadedImage,
 } from "@/types/dto";
@@ -47,6 +50,12 @@ export const adminApi = {
     request<Paginated<InventoryRow>>(http.get("/admin/inventory", { params: clean(params) })),
   updateStock: (variantId: string, stockQuantity: number) =>
     request<{ id: string; stockQuantity: number }>(http.patch(`/admin/inventory/${variantId}`, { stockQuantity })),
+
+  sales: (params: { q?: string; status?: string; page?: number; pageSize?: number }) =>
+    request<Paginated<AdminSaleDTO> & { counts: SaleCounts }>(http.get("/admin/sales", { params: clean(params) })),
+  createSale: (body: SaleInput) => request<AdminSaleDTO>(http.post("/admin/sales", body)),
+  updateSale: (id: string, body: SaleInput) => request<AdminSaleDTO>(http.put(`/admin/sales/${id}`, body)),
+  endSale: (id: string) => request<{ id: string; deleted: boolean }>(http.post(`/admin/sales/${id}/end`)),
 
   orders: (params: { q?: string; status?: string; from?: string; to?: string; sort?: string; page?: number; pageSize?: number }) =>
     request<Paginated<AdminOrderSummary>>(http.get("/admin/orders", { params: clean(params) })),

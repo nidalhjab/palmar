@@ -16,6 +16,10 @@ export const queryKeys = {
       all: ["admin", "inventory"] as const,
       list: (params: object) => ["admin", "inventory", "list", params] as const,
     },
+    sales: {
+      all: ["admin", "sales"] as const,
+      list: (params: object) => ["admin", "sales", "list", params] as const,
+    },
     orders: {
       all: ["admin", "orders"] as const,
       list: (params: object) => ["admin", "orders", "list", params] as const,

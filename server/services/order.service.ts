@@ -4,6 +4,8 @@ import { db, table, type Tx } from "@/server/db";
 import { Prisma } from "@/generated/prisma/client";
 import { AppError, notFound } from "@/lib/errors";
 import { toAmount } from "@/lib/money";
+import { applyPercentOff } from "@/lib/pricing";
+import { loadActiveSales, type ResolvedSale } from "@/server/services/sale.service";
 import { zonedRangeToUtc, DISPLAY_TIMEZONE } from "@/lib/dates";
 import { canTransition, TRANSITIONS, type OrderAction, type OrderStatus } from "@/lib/orders/status";
 import type { CreateOrderInput, OrderListQuery } from "@/schemas/order";
@@ -35,6 +37,7 @@ const variantForOrderInclude = {
       titleAr: true,
       slug: true,
       price: true,
+      categoryId: true,
       isPublished: true,
       isDeleted: true,
       images: { orderBy: [{ isDefault: "desc" }, { sortOrder: "asc" }], select: { imageUrl: true, colorId: true, isDefault: true } },
@@ -49,6 +52,18 @@ type VariantForOrder = Prisma.ProductVariantGetPayload<{ include: typeof variant
 function variantImage(v: VariantForOrder) {
   const images = v.product.images;
   return (v.colorId && images.find((i) => i.colorId === v.colorId)?.imageUrl) ?? images.find((i) => i.isDefault)?.imageUrl ?? images[0]?.imageUrl ?? null;
+}
+
+/** Authoritative unit price (in cents) for a variant right now: the sale price while a sale is active. */
+function unitPriceCents(v: VariantForOrder, sale: ResolvedSale | undefined) {
+  const regular = toAmount(v.product.price);
+  const price = sale ? applyPercentOff(regular, sale.percentOff) : regular;
+  return { cents: Math.round(price * 100), regularCents: Math.round(regular * 100), onSale: !!sale };
+}
+
+/** Active sales for the products behind a set of variants. */
+function salesFor(variants: VariantForOrder[]) {
+  return loadActiveSales(variants.map((v) => ({ id: v.product.id, categoryId: v.product.categoryId })));
 }
 
 function isSellable(v: VariantForOrder | undefined): v is VariantForOrder {
@@ -67,14 +82,17 @@ export async function validateCart(items: { variantId: string; quantity: number 
     include: variantForOrderInclude,
   });
   const byId = new Map(variants.map((v) => [v.id, v]));
+  const sales = await salesFor(variants);
   return lines.map(({ variantId, quantity }) => {
     const v = byId.get(variantId);
-    if (!isSellable(v)) return { variantId, status: "unavailable" as const, requested: quantity, available: 0, unitPrice: null };
-    const unitPrice = toAmount(v.product.price);
+    if (!isSellable(v)) return { variantId, status: "unavailable" as const, requested: quantity, available: 0, unitPrice: null, compareAtPrice: null };
+    const price = unitPriceCents(v, sales.get(v.product.id));
+    const unitPrice = price.cents / 100;
+    const compareAtPrice = price.onSale ? price.regularCents / 100 : null;
     const available = Math.max(0, v.stockQuantity);
-    if (available === 0) return { variantId, status: "out_of_stock" as const, requested: quantity, available: 0, unitPrice };
-    if (available < quantity) return { variantId, status: "insufficient" as const, requested: quantity, available: Math.min(available, 10), unitPrice };
-    return { variantId, status: "ok" as const, requested: quantity, available: Math.min(available, 10), unitPrice, lowStock: available <= 2 ? available : null };
+    if (available === 0) return { variantId, status: "out_of_stock" as const, requested: quantity, available: 0, unitPrice, compareAtPrice };
+    if (available < quantity) return { variantId, status: "insufficient" as const, requested: quantity, available: Math.min(available, 10), unitPrice, compareAtPrice };
+    return { variantId, status: "ok" as const, requested: quantity, available: Math.min(available, 10), unitPrice, compareAtPrice, lowStock: available <= 2 ? available : null };
   });
 }
 
@@ -103,9 +121,12 @@ export async function createOrder(input: CreateOrderInput) {
   if (unavailable.length) throw new AppError("PRODUCT_UNAVAILABLE", "Some items are no longer available", 409, { unavailable });
   if (insufficient.length) throw new AppError("INSUFFICIENT_STOCK", "Not enough stock for some items", 409, { insufficient });
 
+  // Prices are resolved at submission time: the order keeps the sale price even if the sale ends before approval.
+  const sales = await salesFor(variants);
   const items = lines.map(({ variantId, quantity }) => {
     const v = byId.get(variantId)!;
-    const unitPrice = new Prisma.Decimal(v.product.price);
+    const price = unitPriceCents(v, sales.get(v.product.id));
+    const unitPrice = new Prisma.Decimal(price.cents).div(100);
     return {
       productId: v.product.id,
       variantId: v.id,
@@ -117,6 +138,7 @@ export async function createOrder(input: CreateOrderInput) {
       skuSnapshot: v.sku,
       quantity,
       unitPrice,
+      originalUnitPrice: price.onSale ? new Prisma.Decimal(price.regularCents).div(100) : null,
       lineTotal: unitPrice.mul(quantity),
     };
   });
@@ -357,6 +379,7 @@ export async function getOrder(orderId: string): Promise<AdminOrderDetail> {
       sku: i.skuSnapshot,
       quantity: i.quantity,
       unitPrice: toAmount(i.unitPrice),
+      originalUnitPrice: i.originalUnitPrice === null ? null : toAmount(i.originalUnitPrice),
       lineTotal: toAmount(i.lineTotal),
     })),
     history: o.history.map((h) => ({

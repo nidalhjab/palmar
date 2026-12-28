@@ -174,7 +174,24 @@ export function ProductsView() {
                   ),
                 },
                 { key: "cat", header: t("admin.products.category"), cell: (p) => <span className="text-muted">{pick(locale, p.category.nameEn, p.category.nameAr)}</span> },
-                { key: "price", header: t("admin.products.price"), cell: (p) => <span className="tabular-nums">{formatPrice(p.price, locale)}</span> },
+                {
+                  key: "price",
+                  header: t("admin.products.price"),
+                  cell: (p) =>
+                    p.sale ? (
+                      <span className="flex flex-col gap-0.5 tabular-nums">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="font-medium text-accent">{formatPrice(p.sale.price, locale)}</span>
+                          <span className="rounded-full bg-accent-soft px-1.5 text-[11px] font-semibold text-accent" dir="ltr">
+                            −{p.sale.percentOff}%
+                          </span>
+                        </span>
+                        <s className="text-xs text-muted">{formatPrice(p.price, locale)}</s>
+                      </span>
+                    ) : (
+                      <span className="tabular-nums">{formatPrice(p.price, locale)}</span>
+                    ),
+                },
                 { key: "stock", header: t("admin.products.stock"), cell: stockCell },
                 {
                   key: "status",
@@ -198,7 +215,7 @@ export function ProductsView() {
                       </Badge>
                     </div>
                     <span className="text-xs text-muted">
-                      {pick(locale, p.category.nameEn, p.category.nameAr)} · {formatPrice(p.price, locale)} · {t("admin.products.stock")} {p.totalStock}
+                      {pick(locale, p.category.nameEn, p.category.nameAr)} · {formatPrice(p.sale?.price ?? p.price, locale)}{p.sale && ` (−${p.sale.percentOff}%)`} · {t("admin.products.stock")} {p.totalStock}
                     </span>
                     {actions(p)}
                   </div>

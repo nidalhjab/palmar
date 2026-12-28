@@ -160,6 +160,13 @@ export function OrderDetailView({ id }: { id: string }) {
                     </p>
                     <p className="text-xs text-muted tabular-nums">
                       {t("admin.orders.qty")} {item.quantity} × {formatPrice(item.unitPrice, locale)}
+                      {item.originalUnitPrice !== null && (
+                        <>
+                          {" "}
+                          <s className="text-subtle">{formatPrice(item.originalUnitPrice, locale)}</s>{" "}
+                          <span className="font-medium text-accent">{t("admin.orders.onSale")}</span>
+                        </>
+                      )}
                     </p>
                   </div>
                 </li>

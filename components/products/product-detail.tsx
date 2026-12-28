@@ -10,6 +10,9 @@ import { useI18n } from "@/providers/i18n-provider";
 import { useToast } from "@/providers/toast-provider";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/money";
+import { formatDate } from "@/lib/dates";
+import { PriceTag, SaleBadge } from "./price-tag";
+import { ClockIcon } from "@/components/ui/icons";
 import { pick } from "@/lib/i18n/localized";
 import { localePath } from "@/lib/i18n/config";
 import { cn } from "@/lib/cn";
@@ -81,6 +84,7 @@ export function ProductDetail({ product }: { product: ProductDetailDTO }) {
         colorHex: selectedColor?.hexCode ?? null,
         size: selectedSize?.name ?? null,
         unitPrice: product.price,
+        compareAtPrice: product.compareAtPrice,
         maxQuantity: variant.maxQuantity,
       },
       qty,
@@ -103,7 +107,29 @@ export function ProductDetail({ product }: { product: ProductDetailDTO }) {
             {pick(locale, product.category.nameEn, product.category.nameAr)}
           </Link>
           <h1 className="font-display text-3xl leading-tight font-medium tracking-tight text-balance sm:text-4xl">{title}</h1>
-          <p className="text-xl text-fg tabular-nums">{formatPrice(product.price, locale)}</p>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <PriceTag
+                price={product.price}
+                compareAtPrice={product.compareAtPrice}
+                locale={locale}
+                size="lg"
+                labels={{ salePrice: t("product.salePrice"), regularPrice: t("product.regularPrice") }}
+              />
+              {product.sale && <SaleBadge percentOff={product.sale.percentOff} label={t("product.percentOff", { percent: product.sale.percentOff })} />}
+            </div>
+            {product.sale && product.compareAtPrice !== null && (
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span className="font-medium text-accent">{t("product.youSave", { amount: formatPrice(Math.round((product.compareAtPrice - product.price) * 100) / 100, locale) })}</span>
+                {product.sale.endsAt && (
+                  <span className="inline-flex items-center gap-1.5 text-muted">
+                    <ClockIcon size={15} />
+                    {t("product.saleEnds", { date: formatDate(new Date(new Date(product.sale.endsAt).getTime() - 1), locale) })}
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
         </div>
 
         {product.hasColors && (

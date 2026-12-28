@@ -7,6 +7,7 @@ import { productInputSchema } from "@/schemas/product";
 import { createOrder } from "@/server/services/order.service";
 
 const TABLES = [
+  "Sale",
   "OrderStatusHistory",
   "OrderItem",
   "Order",

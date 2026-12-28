@@ -42,6 +42,21 @@ export function zonedRangeToUtc(from: string | undefined, to: string | undefined
   return { gte, lt };
 }
 
+/** Calendar day (yyyy-mm-dd) of an instant in `timeZone`. */
+export function zonedDay(date: Date | string, timeZone = DISPLAY_TIMEZONE) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(date));
+}
+
+/** Adds whole days to a yyyy-mm-dd calendar day. */
+export function addDays(day: string, days: number) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+export function formatDate(iso: string | Date, locale: string, timeZone = DISPLAY_TIMEZONE) {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-GB", { timeZone, year: "numeric", month: "short", day: "numeric" }).format(new Date(iso));
+}
+
 export function formatDateTime(iso: string | Date, locale: string, timeZone = DISPLAY_TIMEZONE) {
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-GB", {
     timeZone,
