@@ -25,6 +25,7 @@ import {
 import { ProductCard } from "@/components/products/product-card";
 import { ProductImage } from "@/components/products/product-image";
 import { PrintPicker } from "@/components/home/print-picker";
+import { EmbroideryStage } from "@/components/home/embroidery-stage";
 import { productCardLabels } from "@/server/labels";
 import { cn } from "@/lib/cn";
 
@@ -65,44 +66,44 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      {/* ───────── Hero: the one orchestrated load moment ───────── */}
+      {/* ───────── Hero: a shirt being embroidered — the one orchestrated load moment ───────── */}
       <section className="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 md:pt-10 md:pb-28 lg:px-8">
-        <PrintPicker
-          prints={prints}
-          label={t("home.printLabel")}
-          intro={
-            <div className="flex flex-col gap-7">
-              <h1 className="font-display text-[clamp(4.25rem,13vw,10.5rem)] leading-[0.86] font-semibold tracking-[-0.045em] text-fg rtl:text-[clamp(3.5rem,11vw,8rem)] rtl:leading-[1.3] rtl:tracking-normal">
-                <span className="line-mask">
-                  <span style={delay(250)}>{t("home.heroLine1")}</span>
-                </span>
-                <span className="line-mask">
-                  <span style={delay(380)}>{t("home.heroLine2")}</span>
-                </span>
-              </h1>
-              <p
-                className="reveal max-w-sm text-base leading-relaxed text-muted sm:text-lg"
-                style={delay(520)}
+        <div className="grid items-center gap-10 md:grid-cols-[1fr_minmax(0,0.95fr)] md:gap-12 lg:gap-20">
+          <div className="order-1 flex flex-col gap-7">
+            <h1 className="font-display text-[clamp(3.75rem,9vw,8.25rem)] leading-[0.88] font-semibold tracking-[-0.045em] text-fg rtl:text-[clamp(3.25rem,8vw,6.5rem)] rtl:leading-[1.3] rtl:tracking-normal">
+              <span className="line-mask">
+                <span style={delay(250)}>{t("home.heroLine1")}</span>
+              </span>
+              <span className="line-mask">
+                <span style={delay(380)}>{t("home.heroLine2")}</span>
+              </span>
+            </h1>
+            <p
+              className="reveal max-w-md text-base leading-relaxed text-muted sm:text-lg"
+              style={delay(520)}
+            >
+              {t("home.heroBody")}
+            </p>
+            <div className="reveal flex flex-wrap gap-3" style={delay(580)}>
+              <Link
+                href={localePath(locale, "/shop")}
+                className={buttonClasses("primary", "lg")}
               >
-                {t("home.heroBody")}
-              </p>
-              <div className="reveal flex flex-wrap gap-3" style={delay(580)}>
-                <Link
-                  href={localePath(locale, "/shop/pajamas")}
-                  className={buttonClasses("primary", "lg")}
-                >
-                  {t("home.shopPajamas")}
-                </Link>
-                <Link
-                  href={localePath(locale, "/shop/hoodies")}
-                  className={buttonClasses("outline", "lg")}
-                >
-                  {t("home.shopHoodies")}
-                </Link>
-              </div>
+                {t("home.shopAll")}
+              </Link>
+              <Link
+                href={localePath(locale, "/shop/hoodies")}
+                className={buttonClasses("outline", "lg")}
+              >
+                {t("home.shopHoodies")}
+              </Link>
             </div>
-          }
-        />
+          </div>
+          <EmbroideryStage
+            alt={t("home.embroideryAlt")}
+            caption={t("home.embroideryCaption")}
+          />
+        </div>
       </section>
 
       {/* ───────── Collections ───────── */}
@@ -181,6 +182,33 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             );
           })}
         </div>
+      </section>
+
+      {/* ───────── Pajama prints: pick a swatch, see it worn ───────── */}
+      <section
+        id="prints"
+        className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-20 sm:px-6 md:pb-28 lg:px-8"
+      >
+        <PrintPicker
+          prints={prints}
+          label={t("home.printLabel")}
+          intro={
+            <div className="flex flex-col gap-5">
+              <h2 className="font-display text-5xl leading-[0.95] font-medium tracking-[-0.035em] text-balance sm:text-6xl">
+                {t("home.printsTitle")}
+              </h2>
+              <p className="max-w-sm leading-relaxed text-muted">
+                {t("home.printsBody")}
+              </p>
+              <Link
+                href={localePath(locale, "/shop/pajamas")}
+                className={buttonClasses("outline", "lg", "self-start")}
+              >
+                {t("home.shopPajamas")}
+              </Link>
+            </div>
+          }
+        />
       </section>
 
       {/* ───────── Lookbook: the soft edit ───────── */}

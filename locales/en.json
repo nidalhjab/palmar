@@ -70,9 +70,9 @@
     "switchTo": "العربية"
   },
   "home": {
-    "heroLine1": "Move",
-    "heroLine2": "your way.",
-    "heroBody": "Soft fleece pajama sets and heavyweight hoodies from a Palestinian brand. Pick a print and see it worn.",
+    "heroLine1": "Stitched,",
+    "heroLine2": "not printed.",
+    "heroBody": "Fleece pajama sets and heavyweight hoodies from a Palestinian brand. Every design on them is embroidered, so it lasts as long as the piece.",
     "shopPajamas": "Shop pajamas",
     "shopHoodies": "Shop hoodies",
     "printLabel": "Choose a print",
@@ -93,7 +93,12 @@
     "pillarEmbroideryBody": "Designs stitched — not printed — so they last as long as the piece.",
     "featuredTitle": "Featured",
     "instagramTitle": "Follow along",
-    "instagramBody": "New drops land on Instagram first, and you can order there by DM too."
+    "instagramBody": "New drops land on Instagram first, and you can order there by DM too.",
+    "shopAll": "Shop all",
+    "embroideryAlt": "A T-shirt with PALMAR being embroidered across the chest",
+    "embroideryCaption": "Every design, embroidered",
+    "printsTitle": "Pajamas in every print",
+    "printsBody": "Pick a print and see the set worn."
   },
   "shop": {
     "allProducts": "All products",
